@@ -31,10 +31,10 @@ services:
       context: ./immo-app
       dockerfile: Dockerfile
     expose:
-      - "3000"               # ✅ added so Nginx can reach it
+      - "3000"
     environment:
       - NODE_ENV=production
-    restart: always          # ✅ added
+    restart: always
 
   mariadb:
     image: mariadb:11
