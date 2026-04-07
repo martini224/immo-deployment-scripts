@@ -1,0 +1,21 @@
+sudo iptables -A INPUT -p tcp --dport 3000 -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport 8080 -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-ports 8080
+
+
+
+sudo certbot certonly --standalone -d immo-voxia.ddns.net
+
+host immo-voxia.ddns.net
+
+mysqldump -u phpmyadmin -p immo > immo_dump.sql
+
+scp immo_dump.sql 192.168.129.214:/home/martin/immo_dump.sql
+
+mariadb -h 127.0.0.1 -P 3306 -u immo -p
+
+mariadb -h 127.0.0.1 -P 3306 -u immo -p immo < immo_dump.sql
+
+
+ssh 192.168.129.214

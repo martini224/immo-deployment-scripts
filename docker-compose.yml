@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    restart: always
+    depends_on:
+      - immo-api
+      - immo-app
+
+  immo-api:
+    build:
+      context: ./immo-api
+      dockerfile: Dockerfile
+    expose:
+      - "5000"
+    volumes:
+      - immo_api_data:/data
+    restart: always
+    depends_on:
+      - mariadb
+
+  immo-app:
+    build:
+      context: ./immo-app
+      dockerfile: Dockerfile
+    expose:
+      - "3000"               # ✅ added so Nginx can reach it
+    environment:
+      - NODE_ENV=production
+    restart: always          # ✅ added
+
+  mariadb:
+    image: mariadb:11
+    restart: always
+    environment:
+      - MARIADB_DATABASE=immo
+      - MARIADB_USER=immo
+      - MARIADB_PASSWORD=pwd
+      - MARIADB_ROOT_PASSWORD=root
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+volumes:
+  mariadb_data:
+  immo_api_data:
